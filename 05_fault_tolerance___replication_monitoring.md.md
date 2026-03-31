@@ -1,10 +1,10 @@
 # Chapter 5: Fault Tolerance & Replication Monitoring
 
-Welcome back to the world of `cdfs-ton`! In our last chapter, [[Network Communication Protocol](https://github.com/Lavn1sh/cdfs-ton/wiki/04_network_communication_protocol_.md)](04_network_communication_protocol_.md), we learned the "language" that all parts of `cdfs-ton` use to talk to each other. Now that everyone can communicate, let's tackle a very important question: What happens if something breaks?
+Welcome back to the world of `cdfs-ton`! In our last chapter, [Network Communication Protocol](04_network_communication_protocol_.md), we learned the "language" that all parts of `cdfs-ton` use to talk to each other. Now that everyone can communicate, let's tackle a very important question: What happens if something breaks?
 
-Imagine you're storing your precious family photos in `cdfs-ton`. You've uploaded them, and the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) knows where all the chunks are, and the [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) are diligently holding onto them. But what if one of those [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) (one of the "storage lockers") suddenly crashes, or its hard drive fails? Would your photos be lost forever?
+Imagine you're storing your precious family photos in `cdfs-ton`. You've uploaded them, and the [Metadata Server](02_metadata_management_.md) knows where all the chunks are, and the [Storage Nodes](03_chunk_storage___management_.md) are diligently holding onto them. But what if one of those [Storage Nodes](03_chunk_storage___management_.md) (one of the "storage lockers") suddenly crashes, or its hard drive fails? Would your photos be lost forever?
 
-Absolutely not! This is where **Fault Tolerance & Replication Monitoring** comes to the rescue. This critical system is like an ever-vigilant guardian that ensures your data remains safe and available, even if a [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) disappears. It continuously watches over the "health" of all [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) and quickly acts if a problem arises.
+Absolutely not! This is where **Fault Tolerance & Replication Monitoring** comes to the rescue. This critical system is like an ever-vigilant guardian that ensures your data remains safe and available, even if a [Storage Node](03_chunk_storage___management_.md) disappears. It continuously watches over the "health" of all [Storage Nodes](03_chunk_storage___management_.md) and quickly acts if a problem arises.
 
 ## The Problem: Things Break!
 
@@ -14,8 +14,8 @@ In any large system with many computers (like `cdfs-ton`!), it's not a matter of
 
 `cdfs-ton` solves this problem with two main ideas:
 
-1.  **Replication (Redundancy):** Instead of storing just one copy of each data chunk, `cdfs-ton` makes multiple copies (replicas) of every chunk and stores them on *different* [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md). If one node fails, there are still other copies available.
-2.  **Monitoring (Vigilance):** The [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) constantly watches all [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md). If a node goes silent, the Metadata Server quickly figures out what data was on it and orchestrates a plan to replace any lost copies.
+1.  **Replication (Redundancy):** Instead of storing just one copy of each data chunk, `cdfs-ton` makes multiple copies (replicas) of every chunk and stores them on *different* [Storage Nodes](03_chunk_storage___management_.md). If one node fails, there are still other copies available.
+2.  **Monitoring (Vigilance):** The [Metadata Server](02_metadata_management_.md) constantly watches all [Storage Nodes](03_chunk_storage___management_.md). If a node goes silent, the Metadata Server quickly figures out what data was on it and orchestrates a plan to replace any lost copies.
 
 Let's break down how this guardian system works!
 
@@ -25,7 +25,7 @@ Let's break down how this guardian system works!
 
 When you upload a file, `cdfs-ton` splits it into chunks. For each chunk, it doesn't just store one copy; it stores several. The number of copies is determined by the **Replication Factor**.
 
-In `cdfs-ton`, the `REPLICATION_FACTOR` is set to `3`. This means every chunk of your file will have **three identical copies** stored on three different [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md).
+In `cdfs-ton`, the `REPLICATION_FACTOR` is set to `3`. This means every chunk of your file will have **three identical copies** stored on three different [Storage Nodes](03_chunk_storage___management_.md).
 
 ```c
 // File: common/dfs.h
@@ -35,55 +35,55 @@ Why 3? If you only had two copies and one node failed, you'd be left with just o
 
 ### 2. Heartbeats: "I'm Alive!"
 
-Every few seconds, each [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) sends a small "heartbeat" message to the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md). This is like saying, "Hey, I'm here, I'm working, and everything's fine!"
+Every few seconds, each [Storage Node](03_chunk_storage___management_.md) sends a small "heartbeat" message to the [Metadata Server](02_metadata_management_.md). This is like saying, "Hey, I'm here, I'm working, and everything's fine!"
 
-The [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) keeps a record of when it last "heard" from each [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md).
+The [Metadata Server](02_metadata_management_.md) keeps a record of when it last "heard" from each [Storage Node](03_chunk_storage___management_.md).
 
 ### 3. Dead Node Detection: "Uh Oh, Where'd You Go?"
 
-If the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) doesn't receive a heartbeat from a [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) for a certain amount of time (e.g., 15 seconds), it marks that node as "dead." It assumes the node has failed and can no longer be trusted to hold data.
+If the [Metadata Server](02_metadata_management_.md) doesn't receive a heartbeat from a [Storage Node](03_chunk_storage___management_.md) for a certain amount of time (e.g., 15 seconds), it marks that node as "dead." It assumes the node has failed and can no longer be trusted to hold data.
 
 ### 4. Re-replication: "Let's Make New Copies!"
 
-Once a node is declared dead, the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_server/metadata_server.c.md)](02_metadata_server/metadata_server.c.md) springs into action:
+Once a node is declared dead, the [Metadata Server](02_metadata_server/metadata_server.c.md) springs into action:
 
 *   It checks its records to see which chunks were stored on the dead node.
-*   For each of those chunks, it looks to see if enough healthy copies still exist on *other* [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md).
-*   If a chunk is now "under-replicated" (meaning it has fewer than `REPLICATION_FACTOR` copies), the Metadata Server finds a healthy [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) that *still* has a copy of that chunk (the "source" node).
-*   It then finds *another* healthy, available [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) (the "destination" node).
+*   For each of those chunks, it looks to see if enough healthy copies still exist on *other* [Storage Nodes](03_chunk_storage___management_.md).
+*   If a chunk is now "under-replicated" (meaning it has fewer than `REPLICATION_FACTOR` copies), the Metadata Server finds a healthy [Storage Node](03_chunk_storage___management_.md) that *still* has a copy of that chunk (the "source" node).
+*   It then finds *another* healthy, available [Storage Node](03_chunk_storage___management_.md) (the "destination" node).
 *   Finally, it tells the "source" node to send a copy of the chunk to the "destination" node. This restores the required number of copies.
 
 ### 5. Garbage Collection: "Cleaning Up Old Stuff"
 
-Sometimes, a [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) might end up with chunks that no longer belong to any active file in the `cdfs-ton` system. This can happen if a file was deleted, but a particular chunk wasn't cleaned up correctly, or if a replication process failed halfway. The monitoring system also periodically checks for these "orphaned" chunks and instructs the [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) to delete them, keeping the system tidy.
+Sometimes, a [Storage Node](03_chunk_storage___management_.md) might end up with chunks that no longer belong to any active file in the `cdfs-ton` system. This can happen if a file was deleted, but a particular chunk wasn't cleaned up correctly, or if a replication process failed halfway. The monitoring system also periodically checks for these "orphaned" chunks and instructs the [Storage Nodes](03_chunk_storage___management_.md) to delete them, keeping the system tidy.
 
 ## Use Case: A Storage Node Fails!
 
-Let's see how `cdfs-ton` handles a [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) failure in practice.
+Let's see how `cdfs-ton` handles a [Storage Node](03_chunk_storage___management_.md) failure in practice.
 
-Imagine you have three [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md): Node A, Node B, and Node C. A chunk of your photo, let's call it `Chunk_123`, has copies on all three.
+Imagine you have three [Storage Nodes](03_chunk_storage___management_.md): Node A, Node B, and Node C. A chunk of your photo, let's call it `Chunk_123`, has copies on all three.
 
 1.  **Node B Crashes:** Suddenly, Node B becomes unresponsive.
-2.  **Heartbeats Stop:** Node B stops sending heartbeats to the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md).
-3.  **Dead Node Detected:** After 15 seconds of silence, the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) declares Node B "dead."
-4.  **Under-Replication Identified:** The [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) checks its records. It knows `Chunk_123` was on Node B. Now, `Chunk_123` only exists on Node A and Node C (2 copies). This is less than the `REPLICATION_FACTOR` of 3.
-5.  **Re-replication Triggered:** The [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) decides to restore the third copy:
+2.  **Heartbeats Stop:** Node B stops sending heartbeats to the [Metadata Server](02_metadata_management_.md).
+3.  **Dead Node Detected:** After 15 seconds of silence, the [Metadata Server](02_metadata_management_.md) declares Node B "dead."
+4.  **Under-Replication Identified:** The [Metadata Server](02_metadata_management_.md) checks its records. It knows `Chunk_123` was on Node B. Now, `Chunk_123` only exists on Node A and Node C (2 copies). This is less than the `REPLICATION_FACTOR` of 3.
+5.  **Re-replication Triggered:** The [Metadata Server](02_metadata_management_.md) decides to restore the third copy:
     *   It picks Node A as the "source" (it has a healthy copy of `Chunk_123`).
     *   It picks Node C (or any other *available* healthy node) as the "destination." Let's assume Node C is already busy, so it finds a new healthy Node D.
-    *   The [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) sends a command to Node A: "Hey Node A, please send a copy of `Chunk_123` to Node D."
+    *   The [Metadata Server](02_metadata_management_.md) sends a command to Node A: "Hey Node A, please send a copy of `Chunk_123` to Node D."
 6.  **Chunk Transfer:** Node A loads `Chunk_123` from its local disk and sends it over the network to Node D.
 7.  **New Copy Stored:** Node D receives `Chunk_123` and saves it to its disk.
-8.  **Metadata Updated:** Node A confirms the transfer to the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md). The Metadata Server updates its records to show that `Chunk_123` now has copies on Node A, Node C, and Node D.
+8.  **Metadata Updated:** Node A confirms the transfer to the [Metadata Server](02_metadata_management_.md). The Metadata Server updates its records to show that `Chunk_123` now has copies on Node A, Node C, and Node D.
 
 Your data is safe again, and you didn't have to do anything!
 
 ## Under the Hood: The `replication_monitor`
 
-The "guardian" of `cdfs-ton` lives primarily within the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md), specifically in a special background process called the `replication_monitor` thread. This thread constantly runs, performing all the health checks and re-replication tasks.
+The "guardian" of `cdfs-ton` lives primarily within the [Metadata Server](02_metadata_management_.md), specifically in a special background process called the `replication_monitor` thread. This thread constantly runs, performing all the health checks and re-replication tasks.
 
 ### Keeping Track of Storage Nodes
 
-The [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) needs to know about all the [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) in the system. It stores this information in an array of `storage_node_t` structures:
+The [Metadata Server](02_metadata_management_.md) needs to know about all the [Storage Nodes](03_chunk_storage___management_.md) in the system. It stores this information in an array of `storage_node_t` structures:
 
 ```c
 // File: metadata_server/metadata_server.c
@@ -97,7 +97,7 @@ typedef struct {
 static storage_node_t active_nodes[MAX_NODES]; // Array of all known nodes
 static int32_t        active_node_count = 0;   // How many nodes are there?
 ```
-Each `storage_node_t` entry tells the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) the node's network address, when it was last heard from, and if it's currently considered "dead."
+Each `storage_node_t` entry tells the [Metadata Server](02_metadata_management_.md) the node's network address, when it was last heard from, and if it's currently considered "dead."
 
 ### The `replication_monitor` Thread
 
@@ -179,10 +179,10 @@ void* replication_monitor(void *arg) {
 ```
 *   **`sleep(30)`**: This makes the thread pause for 30 seconds before going through the loop again, so it's not constantly hogging the CPU.
 *   **`now - active_nodes[i].last_seen > 15`**: This is the core logic for detecting a dead node. If the time difference is more than 15 seconds, the node is marked `dead = 1`.
-*   **`node_chunks[i]` and `node_chunk_counts[i]`**: These arrays (managed by the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md)) store the block reports received from each [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md), listing all the chunks they hold. This is how the Metadata Server knows which chunks were on the dead node.
-*   **`connect_to_node(...)`**: The [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) uses this to establish a network connection to a [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) to give it instructions.
-*   **`OP_REPLICATE_CHUNK`**: This is an operation code (from [[Network Communication Protocol](https://github.com/Lavn1sh/cdfs-ton/wiki/04_network_communication_protocol_.md)](04_network_communication_protocol_.md)) that the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) sends to a *source* [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md), telling it to send a chunk to a *destination* [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md).
-*   **`update_chunk_replica`**: Once a chunk has been successfully re-replicated, the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) updates its internal [[file_metadata_t](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) records to include the new location.
+*   **`node_chunks[i]` and `node_chunk_counts[i]`**: These arrays (managed by the [Metadata Server](02_metadata_management_.md)) store the block reports received from each [Storage Node](03_chunk_storage___management_.md), listing all the chunks they hold. This is how the Metadata Server knows which chunks were on the dead node.
+*   **`connect_to_node(...)`**: The [Metadata Server](02_metadata_management_.md) uses this to establish a network connection to a [Storage Node](03_chunk_storage___management_.md) to give it instructions.
+*   **`OP_REPLICATE_CHUNK`**: This is an operation code (from [Network Communication Protocol](04_network_communication_protocol_.md)) that the [Metadata Server](02_metadata_management_.md) sends to a *source* [Storage Node](03_chunk_storage___management_.md), telling it to send a chunk to a *destination* [Storage Node](03_chunk_storage___management_.md).
+*   **`update_chunk_replica`**: Once a chunk has been successfully re-replicated, the [Metadata Server](02_metadata_management_.md) updates its internal [file_metadata_t](02_metadata_management_.md) records to include the new location.
 
 Here's a simplified sequence of re-replication:
 
@@ -211,7 +211,7 @@ sequenceDiagram
 
 ### Updating Metadata with New Replicas (`update_chunk_replica`)
 
-After a chunk is re-replicated to a new [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md), the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) must update its records. The `update_chunk_replica` function does this:
+After a chunk is re-replicated to a new [Storage Node](03_chunk_storage___management_.md), the [Metadata Server](02_metadata_management_.md) must update its records. The `update_chunk_replica` function does this:
 
 ```c
 // File: metadata_server/metadata.c (simplified)
@@ -234,11 +234,11 @@ void update_chunk_replica(int32_t chunk_id, const uint8_t *new_ip, int32_t new_p
     pthread_mutex_unlock(&namespace_mutex);
 }
 ```
-This function finds the specific `chunk_info_t` (part of the [[file_metadata_t](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md)) for the re-replicated chunk and adds the new [[Storage Node's](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) location to its list of replica holders.
+This function finds the specific `chunk_info_t` (part of the [file_metadata_t](02_metadata_management_.md)) for the re-replicated chunk and adds the new [Storage Node's](03_chunk_storage___management_.md) location to its list of replica holders.
 
 ### Identifying Orphaned Chunks (`is_chunk_orphaned`)
 
-The `replication_monitor` also runs a "garbage collection" routine to find chunks that exist on [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) but are no longer referenced by any file in the [[Metadata Server's](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) catalog.
+The `replication_monitor` also runs a "garbage collection" routine to find chunks that exist on [Storage Nodes](03_chunk_storage___management_.md) but are no longer referenced by any file in the [Metadata Server's](02_metadata_management_.md) catalog.
 
 ```c
 // File: metadata_server/metadata.c (simplified)
@@ -264,12 +264,12 @@ int32_t is_chunk_orphaned(int32_t chunk_id) {
     return 1; // Not found anywhere, it's an orphan!
 }
 ```
-If `is_chunk_orphaned` returns `1`, the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) will send an `OP_DELETE_CHUNK` request to the [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) to remove that chunk from its disk, keeping the system clean.
+If `is_chunk_orphaned` returns `1`, the [Metadata Server](02_metadata_management_.md) will send an `OP_DELETE_CHUNK` request to the [Storage Node](03_chunk_storage___management_.md) to remove that chunk from its disk, keeping the system clean.
 
 ## Conclusion
 
-Fault Tolerance & Replication Monitoring is the unsung hero of `cdfs-ton`. It silently works in the background, making sure your data is always safe and available. By constantly monitoring [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md), detecting failures, and automatically re-replicating lost data chunks, `cdfs-ton` provides a robust and reliable storage solution. You can rest easy knowing that even if a part of the system breaks, your files are protected.
+Fault Tolerance & Replication Monitoring is the unsung hero of `cdfs-ton`. It silently works in the background, making sure your data is always safe and available. By constantly monitoring [Storage Nodes](03_chunk_storage___management_.md), detecting failures, and automatically re-replicating lost data chunks, `cdfs-ton` provides a robust and reliable storage solution. You can rest easy knowing that even if a part of the system breaks, your files are protected.
 
-Next, we'll learn about [[System Configuration](https://github.com/Lavn1sh/cdfs-ton/wiki/06_system_configuration_.md)](06_system_configuration_.md), understanding how to set up and customize `cdfs-ton` to fit your needs.
+Next, we'll learn about [System Configuration](06_system_configuration_.md), understanding how to set up and customize `cdfs-ton` to fit your needs.
 
 ---
