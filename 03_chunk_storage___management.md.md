@@ -1,6 +1,6 @@
 # Chapter 3: Chunk Storage & Management
 
-Welcome back to `cdfs-ton`! In [[Chapter 1: Client Application Interface](https://github.com/Lavn1sh/cdfs-ton/wiki/01_client_application_interface_.md)](01_client_application_interface_.md), you learned how to use simple commands like `put` and `get`. In [[Chapter 2: Metadata Management](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md), we explored the "control tower" (the Metadata Server) that keeps track of all your file information, like their names, how they're broken into chunks, and which storage locations hold those chunks.
+Welcome back to `cdfs-ton`! In [Chapter 1: Client Application Interface](01_client_application_interface_.md), you learned how to use simple commands like `put` and `get`. In [Chapter 2: Metadata Management](02_metadata_management_.md), we explored the "control tower" (the Metadata Server) that keeps track of all your file information, like their names, how they're broken into chunks, and which storage locations hold those chunks.
 
 But here's the big question: where are these "storage locations"? And how do they actually *store* and *retrieve* the physical pieces of your files?
 
@@ -42,7 +42,7 @@ When your `cdfs_client` needs to retrieve a chunk:
 4.  **Send Data & Checksum:** The Storage Node sends the chunk data and its checksum back to the client.
 5.  **Confirm Retrieval:** The Storage Node replies, "Here's your chunk!"
 
-### Keeping the [Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md) Informed
+### Keeping the Metadata Server Informed
 
 Storage Nodes don't just passively store data. They actively communicate with the [Metadata Server](02_metadata_management_.md):
 
@@ -199,7 +199,7 @@ int32_t load_chunk_stream(int32_t chunk_id, int32_t sockfd, size_t file_size, ui
 
 ### Deleting Chunk Files (`delete_chunk_files`)
 
-When a file is removed from `cdfs-ton`, the [Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md) tells the relevant Storage Nodes to delete its chunks.
+When a file is removed from `cdfs-ton`, the Metadata Server tells the relevant Storage Nodes to delete its chunks.
 
 ```c
 // File: storage_node/storage.c (simplified)
@@ -240,11 +240,11 @@ int32_t scan_chunks(int32_t *out_ids, int32_t max_count) {
 ```
 *   `opendir` and `readdir`: These functions are used to list the contents of the `g_storage_dir`.
 *   `sscanf`: This function tries to extract a number (the `chunk_id`) from filenames that match the `chunk_ID.dat` pattern.
-*   `out_ids`: This array will be filled with the IDs of all chunks found on the node, which is then sent to the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) in a block report.
+*   `out_ids`: This array will be filled with the IDs of all chunks found on the node, which is then sent to the [Metadata Server](02_metadata_management_.md) in a block report.
 
 ### The Heartbeat and Block Report Thread (`heartbeat_thread`)
 
-This is a separate, continuous process within each Storage Node that handles its regular communication with the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md).
+This is a separate, continuous process within each Storage Node that handles its regular communication with the [Metadata Server](02_metadata_management_.md).
 
 ```c
 // File: storage_node/storage_node.c (simplified)
@@ -279,9 +279,9 @@ void* heartbeat_thread(void* arg) {
     return NULL;
 }
 ```
-*   `connect_to`: A helper function to establish a network connection to the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md).
+*   `connect_to`: A helper function to establish a network connection to the [Metadata Server](02_metadata_management_.md).
 *   **`OP_HEARTBEAT`**: This operation code signals a heartbeat message. It tells the Metadata Server that this Storage Node is active.
-*   **`OP_BLOCK_REPORT`**: This operation code signals a block report. The `scan_chunks` function is called to get a list of all chunk IDs on this node, which is then sent to the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md).
+*   **`OP_BLOCK_REPORT`**: This operation code signals a block report. The `scan_chunks` function is called to get a list of all chunk IDs on this node, which is then sent to the [Metadata Server](02_metadata_management_.md).
 *   `sleep(5)`: This causes the thread to pause for 5 seconds, ensuring heartbeats and block reports are sent regularly, but not constantly.
 
 ### Handling Chunk Replication (`OP_REPLICATE_CHUNK`)
@@ -318,7 +318,7 @@ void handle_client(int32_t client_sock) {
             // ... (receive confirmation from destination node) ...
             close(dst_sock);
         }
-        // ... (send response back to [Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)) ...
+        // ... (send response back to Metadata Server) ...
     }
     close(client_sock);
 }
@@ -327,12 +327,12 @@ void handle_client(int32_t client_sock) {
 *   It first reads the specified chunk from its *own* local disk using `load_chunk_stream`.
 *   Then, it connects to the *destination* Storage Node (whose IP and port are provided in the `req_replicate_chunk_t` structure).
 *   It sends an `OP_STORE_CHUNK` request to the destination node and streams the chunk data, effectively telling the destination node, "Hey, store this chunk!"
-*   This shows how Storage Nodes can also communicate with each other, orchestrated by the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md), to maintain data replication.
+*   This shows how Storage Nodes can also communicate with each other, orchestrated by the [Metadata Server](02_metadata_management_.md), to maintain data replication.
 
 ## Conclusion
 
-The Storage Nodes are the physical backbone of `cdfs-ton`, the "storage lockers" that actually hold your file chunks. They efficiently store and retrieve data on their local disks, verify data integrity using checksums, and keep the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) updated on their status and holdings through heartbeats and block reports. Their ability to replicate chunks ensures your data remains safe and available, even if some nodes fail.
+The Storage Nodes are the physical backbone of `cdfs-ton`, the "storage lockers" that actually hold your file chunks. They efficiently store and retrieve data on their local disks, verify data integrity using checksums, and keep the [Metadata Server](02_metadata_management_.md) updated on their status and holdings through heartbeats and block reports. Their ability to replicate chunks ensures your data remains safe and available, even if some nodes fail.
 
-Now that we understand how clients interact with the system, how metadata is managed, and how chunks are stored, we need to understand the language they speak. In the next chapter, we'll explore the [[Network Communication Protocol](https://github.com/Lavn1sh/cdfs-ton/wiki/04_network_communication_protocol_.md)](04_network_communication_protocol_.md) that ties all these components together.
+Now that we understand how clients interact with the system, how metadata is managed, and how chunks are stored, we need to understand the language they speak. In the next chapter, we'll explore the [Network Communication Protocol](04_network_communication_protocol_.md) that ties all these components together.
 
 ---
