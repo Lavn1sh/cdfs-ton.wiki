@@ -1,6 +1,6 @@
 # Chapter 2: Metadata Management
 
-Welcome back to `cdfs-ton`! In [[Chapter 1: Client Application Interface](https://github.com/Lavn1sh/cdfs-ton/wiki/01_client_application_interface_.md)](01_client_application_interface_.md), we learned how to use simple commands like `put` and `get` to interact with our distributed file system. We saw that when you tell `cdfs-ton` to `put` a file, your client application breaks it into "chunks" and sends these chunks to various "Storage Nodes."
+Welcome back to `cdfs-ton`! In [Chapter 1: Client Application Interface](01_client_application_interface_.md), we learned how to use simple commands like `put` and `get` to interact with our distributed file system. We saw that when you tell `cdfs-ton` to `put` a file, your client application breaks it into "chunks" and sends these chunks to various "Storage Nodes."
 
 But how does the system know where each chunk is stored? And how can it find all those chunks later when you want to `get` your file back? This is where the **Metadata Management** system comes in.
 
@@ -10,7 +10,7 @@ For the library to work, it needs a super-smart librarian and a detailed catalog
 *   Every book's name (your file's name).
 *   How each book is divided (your file broken into "chunks").
 *   The unique ID of each chapter (your chunk IDs).
-*   Exactly which shelf and row each chapter is on (which [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) hold each chunk).
+*   Exactly which shelf and row each chapter is on (which [Storage Nodes](03_chunk_storage___management_.md) hold each chunk).
 
 This "librarian" is the **Metadata Server**, and the "catalog" it maintains is the core of `cdfs-ton`'s Metadata Management. It's the central intelligence that knows everything about your files, *except* for the actual file content itself.
 
@@ -23,13 +23,13 @@ For `cdfs-ton`, the Metadata Server keeps track of crucial metadata for every fi
 *   **File Name:** The name you gave your file (e.g., `/photos/summer/my_vacation.jpg`).
 *   **Chunk Breakdown:** How your file was split into smaller pieces (chunks).
 *   **Chunk IDs:** A unique identifier for each chunk. Think of it as a unique chapter number.
-*   **Chunk Locations:** Which specific [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) (the physical storage shelves) hold copies (replicas) of each chunk. This is critical for finding your file later and for data safety.
+*   **Chunk Locations:** Which specific [Storage Nodes](03_chunk_storage___management_.md) (the physical storage shelves) hold copies (replicas) of each chunk. This is critical for finding your file later and for data safety.
 *   **Available Storage:** It also monitors which Storage Nodes are currently active and available to store new chunks.
 *   **Next Available Chunk ID:** It keeps track of the next unique ID it can assign to a new chunk, ensuring no two chunks ever get the same ID.
 
 ## The Metadata Server: The Brain of CDFS-TON
 
-The Metadata Server is the "control tower" or "librarian" of `cdfs-ton`. It runs separately from your client application and the [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md). Its primary job is to manage all this metadata. When you use `cdfs_client put` or `cdfs_client get`, your client application talks directly to the Metadata Server first to get instructions or register file information.
+The Metadata Server is the "control tower" or "librarian" of `cdfs-ton`. It runs separately from your client application and the [Storage Nodes](03_chunk_storage___management_.md). Its primary job is to manage all this metadata. When you use `cdfs_client put` or `cdfs_client get`, your client application talks directly to the Metadata Server first to get instructions or register file information.
 
 ### How Metadata Management Works for a `cdfs_get` Request
 
@@ -37,9 +37,9 @@ Let's revisit the `cdfs_get` command from Chapter 1. When you type `cdfs_client 
 
 1.  **Client Request:** Your `cdfs_client` application sends a request to the Metadata Server, saying, "I need the file `/photos/my_vacation.jpg`."
 2.  **Metadata Lookup:** The Metadata Server searches its internal catalog for an entry matching `/photos/my_vacation.jpg`.
-3.  **Information Retrieval:** If it finds the file, it retrieves all its metadata: the list of chunk IDs that make up the file, and for each chunk, which [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) have copies.
+3.  **Information Retrieval:** If it finds the file, it retrieves all its metadata: the list of chunk IDs that make up the file, and for each chunk, which [Storage Nodes](03_chunk_storage___management_.md) have copies.
 4.  **Client Instruction:** The Metadata Server sends this metadata back to your `cdfs_client` application.
-5.  **Direct Chunk Download:** Your `cdfs_client` then uses this information to connect *directly* to the specified [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) and download each chunk.
+5.  **Direct Chunk Download:** Your `cdfs_client` then uses this information to connect *directly* to the specified [Storage Nodes](03_chunk_storage___management_.md) and download each chunk.
 6.  **File Reconstruction:** Once all chunks are downloaded, your `cdfs_client` stitches them back together to re-create the original `my_vacation.jpg` file on your local machine.
 
 Here's a simplified sequence of how your client gets file information from the Metadata Server:
@@ -81,7 +81,7 @@ typedef struct {
 } file_metadata_t;
 ```
 
-*   **`chunk_info_t`**: This struct describes a single chunk. It includes its unique `chunk_id`, its `chunk_size`, how many copies (replicas) exist (`node_count`), and the network addresses (`node_ips`, `node_ports`) of the [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) that store these copies.
+*   **`chunk_info_t`**: This struct describes a single chunk. It includes its unique `chunk_id`, its `chunk_size`, how many copies (replicas) exist (`node_count`), and the network addresses (`node_ips`, `node_ports`) of the [Storage Nodes](03_chunk_storage___management_.md) that store these copies.
 *   **`file_metadata_t`**: This struct represents an entire file. It stores the `filename`, the total `chunk_count` for that file, and an array (`chunks`) containing all the `chunk_info_t` entries for each of its pieces.
 
 The Metadata Server keeps a collection of these `file_metadata_t` structs:
@@ -99,7 +99,7 @@ static int32_t next_chunk_id = 1;        // The next unique ID to give to a new 
 
 ### Registering a New File (`register_file`)
 
-When your client uploads a file using `cdfs_put`, the very last step (after all chunks are sent to [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md)) is to tell the Metadata Server about the new file. This is handled by the `register_file` function:
+When your client uploads a file using `cdfs_put`, the very last step (after all chunks are sent to [Storage Nodes](03_chunk_storage___management_.md)) is to tell the Metadata Server about the new file. This is handled by the `register_file` function:
 
 ```c
 // File: metadata_server/metadata.c (simplified)
@@ -158,7 +158,7 @@ This function searches the `files` array for the requested `filename`. If found,
 
 ### Allocating New Chunk IDs (`allocate_chunks`)
 
-Before a client can send chunks to [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md), it needs unique IDs for them. The `allocate_chunks` function handles this:
+Before a client can send chunks to [Storage Nodes](03_chunk_storage___management_.md), it needs unique IDs for them. The `allocate_chunks` function handles this:
 
 ```c
 // File: metadata_server/metadata.c (simplified)
@@ -188,6 +188,6 @@ Imagine multiple `cdfs_client` applications (or even internal `cdfs-ton` process
 
 The Metadata Management system, primarily run by the Metadata Server, is the absolute heart of `cdfs-ton`. It doesn't store your actual files, but it knows *everything about them*: their names, how they're broken into chunks, unique IDs for those chunks, and exactly where in the distributed system each chunk is stored. It's the central brain that makes finding and reconstructing your files possible, even across many different machines.
 
-In the next chapter, we'll shift our focus from knowing *what* and *where* your chunks are to understanding *how* those chunks are actually stored and managed by the individual [[Chunk Storage & Management](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) system.
+In the next chapter, we'll shift our focus from knowing *what* and *where* your chunks are to understanding *how* those chunks are actually stored and managed by the individual [Chunk Storage & Management](03_chunk_storage___management_.md) system.
 
 ---
