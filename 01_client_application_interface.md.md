@@ -346,6 +346,6 @@ The other client commands (`cdfs_get`, `cdfs_ls`, `cdfs_rm`, `cdfs_status`) foll
 
 The Client Application Interface is your user-friendly window into the `cdfs-ton` distributed file system. It provides simple commands like `put`, `get`, `ls`, `rm`, and `status`, allowing you to manage your files without worrying about the complex network communication, data chunking, or where your files are actually stored. Behind these simple commands, the client application intelligently interacts with the Metadata Server and Storage Nodes to fulfill your requests, acting as your reliable remote control.
 
-Next, we'll dive deeper into the "control tower" itself: the [[Metadata Management](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) system, to understand how it keeps track of all your files and their locations.
+Next, we'll dive deeper into the "control tower" itself: the [Metadata Management](02_metadata_management_.md) system, to understand how it keeps track of all your files and their locations.
 
 ---
