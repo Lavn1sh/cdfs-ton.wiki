@@ -1,6 +1,6 @@
 # Chapter 4: Network Communication Protocol
 
-Welcome back, `cdfs-ton` adventurer! In our previous chapters, we explored how you, as a user, interact with `cdfs-ton` through the [[Client Application Interface](https://github.com/Lavn1sh/cdfs-ton/wiki/01_client_application_interface_.md)](01_client_application_interface_.md), how the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) acts as the system's brain, and how [[Storage Nodes](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md) diligently store your file chunks.
+Welcome back, `cdfs-ton` adventurer! In our previous chapters, we explored how you, as a user, interact with `cdfs-ton` through the [Client Application Interface](01_client_application_interface_.md), how the [Metadata Server](02_metadata_management_.md) acts as the system's brain, and how [Storage Nodes](03_chunk_storage___management_.md) diligently store your file chunks.
 
 Now, imagine our client, metadata server, and storage nodes are all team members in a big project. They all have important jobs, but how do they *talk* to each other? What if the client tries to ask for a file, but the metadata server expects a request to store a chunk? It would be pure chaos! They'd be speaking different "languages."
 
@@ -101,9 +101,9 @@ To solve this, `cdfs-ton` uses special helper functions: `send_exact` and `recv_
 
 Imagine sending a long letter by mail. `send_exact` is like a postal worker who makes sure every page of your letter is in the envelope before it leaves. `recv_exact` is like a diligent recipient who won't say "I got the letter!" until *every single page* has arrived.
 
-## Use Case: Client Stores a Chunk on a [Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)
+## Use Case: Client Stores a Chunk on a Storage Node
 
-Let's trace how your `cdfs_client` uses this protocol to tell a [Storage Node](03_chunk_storage___management_.md) to store a chunk. This happens after the client has contacted the [[Metadata Server](https://github.com/Lavn1sh/cdfs-ton/wiki/02_metadata_management_.md)](02_metadata_management_.md) and found out which storage nodes are available (as we saw in [[Chapter 1: Client Application Interface](https://github.com/Lavn1sh/cdfs-ton/wiki/01_client_application_interface_.md)](01_client_application_interface_.md)).
+Let's trace how your `cdfs_client` uses this protocol to tell a [Storage Node](03_chunk_storage___management_.md) to store a chunk. This happens after the client has contacted the [Metadata Server](02_metadata_management_.md) and found out which storage nodes are available (as we saw in [Chapter 1: Client Application Interface](01_client_application_interface_.md)).
 
 1.  **Client Prepares:** The client has a chunk of data, its `chunk_id`, its `size`, and has calculated its `checksum`.
 2.  **Client Builds `req_store_chunk_t`:** It fills in a `req_store_chunk_t` structure with this information.
@@ -222,9 +222,9 @@ int32_t recv_exact(int32_t sockfd, void *buf, size_t len) {
 
 The protocol also includes `checksum` values (also defined and implemented in `common/serialization.h` and `.c`). A checksum is a small value calculated from a larger block of data. If even one byte in the data changes, the checksum will almost certainly change.
 
-*   When the client sends a chunk to a [[Storage Node](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md), it calculates the chunk's checksum and sends it along.
+*   When the client sends a chunk to a [Storage Node](03_chunk_storage___management_.md), it calculates the chunk's checksum and sends it along.
 *   The Storage Node, upon receiving the chunk, calculates its *own* checksum from the received data.
-*   If the two checksums match, the Storage Node knows the data arrived without corruption. If they don't, something went wrong during transmission, and the Storage Node will reject the chunk (as we saw in [[Chapter 3: Chunk Storage & Management](https://github.com/Lavn1sh/cdfs-ton/wiki/03_chunk_storage___management_.md)](03_chunk_storage___management_.md)).
+*   If the two checksums match, the Storage Node knows the data arrived without corruption. If they don't, something went wrong during transmission, and the Storage Node will reject the chunk (as we saw in [Chapter 3: Chunk Storage & Management](03_chunk_storage___management_.md)).
 
 This is a vital part of the protocol, ensuring that the precious data you store in `cdfs-ton` remains accurate and uncorrupted.
 
@@ -232,6 +232,6 @@ This is a vital part of the protocol, ensuring that the precious data you store 
 
 The Network Communication Protocol is the invisible but essential glue that holds `cdfs-ton` together. It provides the standardized "language" and rules for all components (clients, Metadata Server, and Storage Nodes) to talk to each other reliably. By using a clear message structure with headers, operation codes, precise payload definitions, and helper functions like `send_exact` and `recv_exact`, `cdfs-ton` ensures that every request is understood, every piece of data is completely transferred, and every byte arrives correctly and in order. Without this common language, our distributed file system wouldn't be able to function as a cohesive unit.
 
-Next, we'll explore how `cdfs-ton` deals with problems and ensures your data is always available, even if parts of the system fail, by diving into [[Fault Tolerance & Replication Monitoring](https://github.com/Lavn1sh/cdfs-ton/wiki/05_fault_tolerance___replication_monitoring_.md)](05_fault_tolerance___replication_monitoring_.md).
+Next, we'll explore how `cdfs-ton` deals with problems and ensures your data is always available, even if parts of the system fail, by diving into [Fault Tolerance & Replication Monitoring](05_fault_tolerance___replication_monitoring_.md).
 
 ---
